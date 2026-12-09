@@ -48,7 +48,7 @@ export function listenKeys(dotnet) {
     if (e.ctrlKey || e.metaKey) {
       if (e.key.toLowerCase() === 'o') key = 'open';
     } else {
-      key = { c: 'crosshair', d: 'distance', r: 'circle', '1': 'Axial', '2': 'Coronal', '3': 'Sagittal', '4': '3D', Escape: 'restore', PageUp: 'prev', PageDown: 'next', ArrowUp: 'prev', ArrowDown: 'next' }[e.key] || null;
+      key = { c: 'crosshair', d: 'distance', r: 'circle', g: 'region', '1': 'Axial', '2': 'Coronal', '3': 'Sagittal', '4': '3D', Escape: 'restore', PageUp: 'prev', PageDown: 'next', ArrowUp: 'prev', ArrowDown: 'next' }[e.key] || null;
       if ((key === 'prev' || key === 'next') && t && t.type === 'range') key = null;
     }
     if (key) { e.preventDefault(); dotnet.invokeMethodAsync('OnKey', key); }
