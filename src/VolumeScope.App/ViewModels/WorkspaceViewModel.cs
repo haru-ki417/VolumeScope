@@ -112,7 +112,14 @@ public sealed partial class WorkspaceViewModel : ObservableObject
     public partial double SlabThickness { get; set; } = 10;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRegionTool))]
     public partial ToolMode Tool { get; set; } = ToolMode.Crosshair;
+
+    public bool IsRegionTool => Tool == ToolMode.Region;
+
+    /// <summary>領域の許容幅（押した所の CT 値 ± この値の範囲でつながった所を 1 つの領域にする）</summary>
+    [ObservableProperty]
+    public partial int RegionTolerance { get; set; } = 150;
 
     /// <summary>大きく表示している画面（null なら 4 分割）。"Axial" "Coronal" "Sagittal" "3D"</summary>
     [ObservableProperty]
@@ -317,6 +324,15 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         OnPropertyChanged(nameof(HasMeasurements));
     }
 
+    public void AddRegion(MprPlane plane, double planePosition, Vec3 seed)
+    {
+        if (Volume is null) return;
+        var result = Core.Measurement.RegionGrowing.Grow(Volume, seed, RegionTolerance);
+        if (result is null) return;
+        Measurements.Add(new RegionMeasurement(plane, planePosition, ++measurementNumber, seed, RegionTolerance, result));
+        OnPropertyChanged(nameof(HasMeasurements));
+    }
+
     [RelayCommand]
     private void RemoveMeasurement(MeasurementItem? item)
     {
@@ -342,6 +358,7 @@ public sealed partial class WorkspaceViewModel : ObservableObject
         {
             DistanceMeasurement d => (d.A + d.B) / 2,
             CircleMeasurement c => c.Center,
+            RegionMeasurement r => r.Seed,
             _ => Crosshair,
         };
         Crosshair = anchor + n * (item.PlanePosition - Vec3.Dot(anchor, n));

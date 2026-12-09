@@ -13,10 +13,24 @@
         <button class="seg @(S.Tool == ToolMode.Crosshair ? "on" : "")" @onclick="() => S.SetTool(ToolMode.Crosshair)"><Icon Name="crosshair" Small="true" />十字</button>
         <button class="seg @(S.Tool == ToolMode.Distance ? "on" : "")" @onclick="() => S.SetTool(ToolMode.Distance)"><Icon Name="ruler" Small="true" />距離</button>
         <button class="seg @(S.Tool == ToolMode.Circle ? "on" : "")" @onclick="() => S.SetTool(ToolMode.Circle)"><Icon Name="circle" Small="true" />円</button>
+        <button class="seg @(S.Tool == ToolMode.Region ? "on" : "")" @onclick="() => S.SetTool(ToolMode.Region)"><Icon Name="region" Small="true" />領域</button>
     </div>
+    @if (S.Tool == ToolMode.Region)
+    {
+        <div class="region-opts">
+            <label for="region-tol">許容幅</label>
+            <select id="region-tol" value="@S.RegionTolerance" @onchange="e => S.SetRegionTolerance(int.Parse((string)e.Value!, System.Globalization.CultureInfo.InvariantCulture))">
+                @foreach (var t in Studio.RegionTolerances)
+                {
+                    <option value="@t">± @t HU</option>
+                }
+            </select>
+        </div>
+        <p class="small muted">断面の上で測りたい所（結節・臓器・血管など）を押すと、押した所の CT 値 ± 許容幅の範囲でつながった所を 3D で広げ、体積を測ります。境目がぼやけた小さな結節は、許容幅を大きくすると縁まで入ります。周りに漏れたら狭くしてください。</p>
+    }
     @if (S.Measurements.Count == 0)
     {
-        <p class="small muted">「距離」か「円」を選び、断面の上でドラッグします。円は中心から外へ引きます。計測は置いた断面にだけ表示されます。</p>
+        <p class="small muted">「距離」か「円」を選び、断面の上でドラッグします。円は中心から外へ引きます。「領域」は押した所からつながった範囲の体積を測ります。計測は置いた断面にだけ表示されます。</p>
     }
     else
     {
@@ -43,7 +57,7 @@
         <div><dt>ダブルクリック</dt><dd>その画面を大きく / 戻す</dd></div>
         <div><dt>3D で左 / 右ドラッグ</dt><dd>回す / 移動</dd></div>
         <div><dt>1〜4・Esc</dt><dd>画面を大きく・戻す</dd></div>
-        <div><dt>C・D・R</dt><dd>十字・距離・円</dd></div>
+        <div><dt>C・D・R・G</dt><dd>十字・距離・円・領域</dd></div>
     </dl>
     <dl class="keys touch-only">
         <div><dt>1 本の指</dt><dd>十字を動かす・計測する（3D は回す）</dd></div>

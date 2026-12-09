@@ -263,15 +263,31 @@
                             <StackPanel>
                                 <TextBlock Text="道具" Style="{StaticResource SectionTitle}" />
                                 <Border Style="{StaticResource SegmentHost}">
-                                    <UniformGrid Columns="3">
+                                    <UniformGrid Columns="4">
                                         <RadioButton Style="{StaticResource Segment}" GroupName="tool" Content="十字" ToolTip="クリックした位置で 3 つの断面が交わります"
                                                      IsChecked="{Binding Tool, Converter={StaticResource Is}, ConverterParameter=Crosshair}" />
                                         <RadioButton Style="{StaticResource Segment}" GroupName="tool" Content="距離" ToolTip="ドラッグした 2 点間の距離"
                                                      IsChecked="{Binding Tool, Converter={StaticResource Is}, ConverterParameter=Distance}" />
                                         <RadioButton Style="{StaticResource Segment}" GroupName="tool" Content="円" ToolTip="中心からドラッグした円の中の CT 値"
                                                      IsChecked="{Binding Tool, Converter={StaticResource Is}, ConverterParameter=Circle}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="tool" Content="領域" ToolTip="クリックした所からつながった範囲の体積"
+                                                     IsChecked="{Binding Tool, Converter={StaticResource Is}, ConverterParameter=Region}" />
                                     </UniformGrid>
                                 </Border>
+                                <StackPanel Margin="0,10,0,0" Visibility="{Binding IsRegionTool, Converter={StaticResource Visible}}">
+                                    <TextBlock Style="{StaticResource Muted}" Text="許容幅（クリックした所の CT 値 ± この幅）" Margin="0,0,0,4" />
+                                    <Border Style="{StaticResource SegmentHost}">
+                                        <UniformGrid Columns="5">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="regionTol" Content="50" IsChecked="{Binding RegionTolerance, Converter={StaticResource Is}, ConverterParameter=50}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="regionTol" Content="100" IsChecked="{Binding RegionTolerance, Converter={StaticResource Is}, ConverterParameter=100}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="regionTol" Content="150" IsChecked="{Binding RegionTolerance, Converter={StaticResource Is}, ConverterParameter=150}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="regionTol" Content="250" IsChecked="{Binding RegionTolerance, Converter={StaticResource Is}, ConverterParameter=250}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="regionTol" Content="400" IsChecked="{Binding RegionTolerance, Converter={StaticResource Is}, ConverterParameter=400}" />
+                                        </UniformGrid>
+                                    </Border>
+                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Text="測りたい所（結節・臓器・血管など）をクリックすると、つながった範囲を 3D で広げて体積を測ります。境目がぼやけた小さな結節は許容幅を大きく、周りに漏れたら小さくします。" />
+                                </StackPanel>
                                 <Grid Margin="0,12,0,0">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
@@ -301,7 +317,7 @@
                                             Visibility="{Binding HasMeasurements, Converter={StaticResource Visible}}" Padding="6,2" />
                                     <TextBlock Text="計測" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" />
                                 </DockPanel>
-                                <TextBlock Style="{StaticResource Muted}" Text="「距離」か「円」を選び、断面の上でドラッグします。計測は置いた断面にだけ表示されます。"
+                                <TextBlock Style="{StaticResource Muted}" Text="「距離」か「円」を選び、断面の上でドラッグします。「領域」はクリックした所からつながった範囲の体積を測ります。計測は置いた断面にだけ表示されます。"
                                            Visibility="{Binding HasMeasurements, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
                                 <ItemsControl ItemsSource="{Binding Measurements}">
                                     <ItemsControl.ItemTemplate>

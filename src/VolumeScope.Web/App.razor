@@ -68,6 +68,7 @@
                 <button class="seg ico @(S.Tool == ToolMode.Crosshair ? "on" : "")" title="十字（C）: 押した位置で 3 つの断面が交わる" @onclick="() => S.SetTool(ToolMode.Crosshair)"><Icon Name="crosshair" /></button>
                 <button class="seg ico @(S.Tool == ToolMode.Distance ? "on" : "")" title="距離（D）: ドラッグした 2 点間" @onclick="() => S.SetTool(ToolMode.Distance)"><Icon Name="ruler" /></button>
                 <button class="seg ico @(S.Tool == ToolMode.Circle ? "on" : "")" title="円（R）: 中心からドラッグした円の中の CT 値" @onclick="() => S.SetTool(ToolMode.Circle)"><Icon Name="circle" /></button>
+                <button class="seg ico @(S.Tool == ToolMode.Region ? "on" : "")" title="領域（G）: 押した所からつながった範囲の体積" @onclick="() => S.SetTool(ToolMode.Region)"><Icon Name="region" /></button>
             </div>
         </div>
         <div class="views-area">
@@ -163,6 +164,7 @@
             case "crosshair": S.SetTool(ToolMode.Crosshair); break;
             case "distance": S.SetTool(ToolMode.Distance); break;
             case "circle": S.SetTool(ToolMode.Circle); break;
+            case "region": S.SetTool(ToolMode.Region); break;
             case "Axial" or "Coronal" or "Sagittal" or "3D": S.ToggleMaximize(key); break;
             case "restore": if (S.IsPickingSeries) S.SetPickingSeries(false); else if (showAbout) { showAbout = false; StateHasChanged(); } else S.SetMaximized(null); break;
             case "prev" or "next":

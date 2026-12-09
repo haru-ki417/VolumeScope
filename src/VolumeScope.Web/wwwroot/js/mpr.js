@@ -98,6 +98,12 @@ class MprCanvas {
       c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
       for (const p of [a, b]) { c.beginPath(); c.arc(p.x, p.y, 3, 0, 7); c.fill(); }
       tx = (a.x + b.x) / 2 + 8; ty = (a.y + b.y) / 2 - 8;
+    } else if (m.type === 'p') {
+      // 領域の起点（押した所）: 小さな二重丸
+      const s = this.toScr(m.c[0], m.c[1]);
+      c.beginPath(); c.arc(s.x, s.y, 6, 0, 7); c.stroke();
+      c.beginPath(); c.arc(s.x, s.y, 2, 0, 7); c.fill();
+      tx = s.x + 10; ty = s.y - 4;
     } else {
       const s = this.toScr(m.c[0], m.c[1]);
       c.beginPath(); c.arc(s.x, s.y, m.r * this.scale, 0, 7); c.stroke();
@@ -153,6 +159,7 @@ class MprCanvas {
     if (e.button === 1 || (e.button === 0 && e.shiftKey)) { this.drag = { kind: 'pan', start: p, ox: this.ox, oy: this.oy }; return; }
     const ip = this.toImg(p.x, p.y);
     if (this.tool === 'distance' || this.tool === 'circle') { this.drag = { kind: this.tool, a: ip, b: ip }; this.draw(); return; }
+    if (this.tool === 'region') { this.drag = { kind: 'region', a: ip, b: ip }; return; }
     this.drag = { kind: 'cross' };
     this.sendPoint(ip, false);
   }
@@ -175,6 +182,7 @@ class MprCanvas {
     const ip = this.toImg(p.x, p.y);
     if (d.kind === 'cross') { this.sendPoint(ip, false); return; }
     if (d.kind === 'distance' || d.kind === 'circle') { d.b = ip; this.draw(); }
+    if (d.kind === 'region') d.b = ip;
   }
   up(e, cancel) {
     this.pointers.delete(e.pointerId);
@@ -187,6 +195,8 @@ class MprCanvas {
       this.dotnet.invokeMethodAsync('OnDistance', this.id, d.a.x, d.a.y, d.b.x, d.b.y);
     else if (d.kind === 'circle' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * this.scale > 4)
       this.dotnet.invokeMethodAsync('OnCircle', this.id, d.a.x, d.a.y, Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y));
+    else if (d.kind === 'region' && Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y) * this.scale <= 6)
+      this.dotnet.invokeMethodAsync('OnRegion', this.id, d.a.x, d.a.y);
     else if (d.kind === 'cross') this.sendPoint(this.toImg(this.pos(e).x, this.pos(e).y), true);
     this.draw();
   }

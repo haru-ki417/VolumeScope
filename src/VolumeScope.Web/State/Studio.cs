@@ -408,6 +408,27 @@ public sealed class Studio(BrowserIo io)
         Notify();
     }
 
+    /// <summary>領域の許容幅（押した所の CT 値 ± この値の範囲でつながった所を 1 つの領域にする）</summary>
+    public int RegionTolerance { get; private set; } = 150;
+
+    public static IReadOnlyList<int> RegionTolerances { get; } = [50, 100, 150, 250, 400];
+
+    public void SetRegionTolerance(int hu)
+    {
+        RegionTolerance = Math.Clamp(hu, 0, 2000);
+        Notify();
+    }
+
+    public void AddRegion(MprPlane plane, double planePosition, Vec3 seed)
+    {
+        if (Volume is null) return;
+        // ブラウザーは 1 本の処理で動くので、漏れたときに固まらないよう、上限をボリュームの 1 割にする
+        var result = Core.Measurement.RegionGrowing.Grow(Volume, seed, RegionTolerance, maxFraction: 0.1);
+        if (result is null) return;
+        Measurements.Add(new RegionMeasurement(plane, planePosition, ++measurementNumber, seed, RegionTolerance, result));
+        Notify();
+    }
+
     public void RemoveMeasurement(MeasurementItem item)
     {
         Measurements.Remove(item);
@@ -428,6 +449,7 @@ public sealed class Studio(BrowserIo io)
         {
             DistanceMeasurement d => (d.A + d.B) / 2,
             CircleMeasurement c => c.Center,
+            RegionMeasurement r => r.Seed,
             _ => Crosshair,
         };
         SetCrosshair(anchor + n * (item.PlanePosition - Vec3.Dot(anchor, n)));

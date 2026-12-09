@@ -12,7 +12,9 @@ public sealed class EnumEquals : IValueConverter
         value is not null && parameter is string s && string.Equals(value.ToString(), s, StringComparison.Ordinal);
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
-        value is true && parameter is string s ? Enum.Parse(targetType, s) : Binding.DoNothing;
+        value is true && parameter is string s
+            ? (targetType.IsEnum ? Enum.Parse(targetType, s) : System.Convert.ChangeType(s, targetType, CultureInfo.InvariantCulture))
+            : Binding.DoNothing;
 }
 
 /// <summary>true / 空でない文字列 / null でない → 表示（ConverterParameter=Invert で反対）</summary>

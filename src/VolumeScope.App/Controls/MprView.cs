@@ -41,7 +41,7 @@ public sealed class MprView : Border
     private double zoom = 1;
     private Vector pan;
 
-    private enum Drag { None, Crosshair, Window, Pan, Distance, Circle }
+    private enum Drag { None, Crosshair, Window, Pan, Distance, Circle, Region }
 
     private Drag drag;
     private Point dragStart, lastMouse;
@@ -304,6 +304,11 @@ public sealed class MprView : Border
             case CircleMeasurement c:
                 DrawCircle(c.Center, c.RadiusMm, brush, $"#{c.Number}  {c.Value}  SD {c.Stats.StandardDeviation:0}");
                 break;
+            case RegionMeasurement r:
+                DrawSeed(r.Seed, brush, r.Result.VoxelCount == 0
+                    ? $"#{r.Number}  範囲外"
+                    : string.Create(CultureInfo.InvariantCulture, $"#{r.Number}  {r.Value}  直径 {r.Result.EquivalentDiameterMm:0.0} mm"));
+                break;
         }
     }
 
@@ -315,6 +320,18 @@ public sealed class MprView : Border
         foreach (var p in new[] { pa, pb }) AddDot(p, brush);
         label ??= string.Create(CultureInfo.InvariantCulture, $"{Vec3.Distance(a, b):0.0} mm");
         AddText(label, Math.Max(pa.X, pb.X) + 8, (pa.Y + pb.Y) / 2 - 9, brush, 13);
+    }
+
+    /// <summary>領域の起点（押した所）: 小さな二重丸</summary>
+    private void DrawSeed(Vec3 seed, Brush brush, string label)
+    {
+        var p = ToScreen(seed);
+        var ring = new Ellipse { Width = 12, Height = 12, Stroke = brush, StrokeThickness = 1.5 };
+        Canvas.SetLeft(ring, p.X - 6);
+        Canvas.SetTop(ring, p.Y - 6);
+        overlay.Children.Add(ring);
+        AddDot(p, brush);
+        AddText(label, p.X + 10, p.Y - 9, brush, 13);
     }
 
     private void DrawCircle(Vec3 center, double radiusMm, Brush brush, string? label)
@@ -405,6 +422,10 @@ public sealed class MprView : Border
                     drag = Drag.Circle;
                     measureStart = measureEnd = ToPatient(p);
                     break;
+                case ToolMode.Region:
+                    drag = Drag.Region;
+                    measureStart = ToPatient(p);
+                    break;
                 default:
                     drag = Drag.Crosshair;
                     MoveCrosshair(p);
@@ -478,6 +499,9 @@ public sealed class MprView : Border
                 vm.AddDistance(Plane, planePos, measureStart, measureEnd);
             if (drag == Drag.Circle && Vec3.Distance(measureStart, measureEnd) > slice.PixelSize * 2)
                 vm.AddCircle(slice, planePos, measureStart, Vec3.Distance(measureStart, measureEnd));
+            // 領域は、押した所からほとんど動かさずに離したときだけ（ドラッグは取りやめとみなす）
+            if (drag == Drag.Region && (e.GetPosition(this) - dragStart).Length <= 6)
+                vm.AddRegion(Plane, planePos, measureStart);
         }
         drag = Drag.None;
         ReleaseMouseCapture();

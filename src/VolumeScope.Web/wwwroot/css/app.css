@@ -275,3 +275,7 @@ a { color: var(--accent); }
   .icon-btn.tiny { width: 32px; height: 32px; }
   .pane-slider { padding: 4px 6px; }
 }
+
+/* 領域の許容幅 */
+.region-opts { display: flex; align-items: center; gap: 8px; margin: -2px 0 8px; font-size: 12px; color: var(--muted); }
+.region-opts select { flex: 1; background: var(--raised); color: inherit; border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font: inherit; }

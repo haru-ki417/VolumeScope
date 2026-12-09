@@ -145,7 +145,7 @@
             for (int i = 0; i < n; i++) gray[i] = w.ToGray(values[i]);
             await js.InvokeVoidAsync("setSlice", Id, s.Width, s.Height, gray);
         }
-        string tool = S.Tool switch { ToolMode.Distance => "distance", ToolMode.Circle => "circle", _ => "crosshair" };
+        string tool = S.Tool switch { ToolMode.Distance => "distance", ToolMode.Circle => "circle", ToolMode.Region => "region", _ => "crosshair" };
         if (tool != sentTool)
         {
             sentTool = tool;
@@ -179,6 +179,8 @@
                 measures.Add(new { type = "d", a = Px(d.A), b = Px(d.B), text = $"#{m.Number} {m.Value}" });
             else if (m is CircleMeasurement c)
                 measures.Add(new { type = "c", c = Px(c.Center), r = Math.Round(c.RadiusMm / s.PixelSize, 2), text = $"#{m.Number} {m.Value}\nSD {Fmt(c.Stats.StandardDeviation, "0")}" });
+            else if (m is RegionMeasurement g)
+                measures.Add(new { type = "p", c = Px(g.Seed), text = g.Result.VoxelCount == 0 ? $"#{m.Number} 範囲外" : $"#{m.Number} {m.Value}\n直径 {Fmt(g.Result.EquivalentDiameterMm, "0.0")} mm" });
         }
         return new
         {
@@ -226,6 +228,13 @@
     {
         if (slice is null) return;
         S.AddCircle(slice, slicePos, ToPatient(cx, cy), r * slice.PixelSize);
+    }
+
+    [JSInvokable]
+    public void OnRegion(string id, double x, double y)
+    {
+        if (slice is null) return;
+        S.AddRegion(Plane, slicePos, ToPatient(x, y));
     }
 
     [JSInvokable] public void OnDouble(string id) => S.ToggleMaximize(Plane.ToString());
