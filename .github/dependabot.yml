@@ -1,0 +1,28 @@
+# ライブラリの更新（セキュリティ修正を含む）を毎週確認する
+#
+# .NET は 10（LTS）で動かしているので、Microsoft.* / System.* の「11.0.0」のような
+# メジャー更新は出さない（.NET 11 へ移るときは、SDK・global.json と一緒にまとめて上げる）。
+# セキュリティ修正の入る 10.0.x のパッチ・マイナー更新は、1 つの PR にまとめて出す。
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      # テスト用のパッケージは 1 つの PR にまとめる（先に書いたグループが優先される）
+      test:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+        update-types: ["minor", "patch"]
+      dotnet:
+        patterns: ["Microsoft.*", "System.*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "Microsoft.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "System.*"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
