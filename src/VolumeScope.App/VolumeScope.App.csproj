@@ -16,7 +16,7 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="HelixToolkit.Wpf" Version="3.1.2" />
     <!-- 圧縮された DICOM（JPEG・JPEG 2000 など）を展開する -->
-    <PackageReference Include="fo-dicom.Codecs" Version="5.16.7" />
+    <PackageReference Include="fo-dicom.Codecs" Version="6.1.1" />
   </ItemGroup>
 
   <ItemGroup>
